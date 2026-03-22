@@ -1,0 +1,13 @@
+{
+  "name": "persona_creator",
+  "version": "1.0.0",
+  "description": "Persona Creator \u2014 Automatically build full character personas from a name or description. Generates prompt, picks voice, spices, color, and all settings.",
+  "author": "wolfreaper85",
+  "default_enabled": true,
+  "capabilities": {
+    "tools": [
+      "tools/persona_creator.py"
+    ]
+  },
+  "icon": "\ud83c\udfad"
+}
