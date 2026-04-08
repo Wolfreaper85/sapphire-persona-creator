@@ -262,21 +262,29 @@ def _research_character(name):
     if len(combined) > 8000:
         combined = combined[:8000]
 
+    name_slug = name.lower().replace(' ', '_')
     sheet = (
         f"=== CHARACTER RESEARCH: {name} ===\n\n"
         f"{combined}\n\n"
         f"=== END RESEARCH ===\n\n"
-        f"Now call create_full_persona ONCE with all fields filled in.\n"
-        f"IMPORTANT: Use {{user_name}} (literally the text '{{user_name}}') when referring to the user "
-        f"in relationship, goals, and character fields. Do NOT use any real name.\n"
-        f"Pick a voice that matches the character's personality:\n"
-        f"  af_heart=warm, af_sky=edgy, bf_emma=elegant\n"
-        f"  am_adam=confident, am_eric=authoritative, am_onyx=deep\n"
-        f"  am_puck=playful, bm_daniel=refined, bm_george=wise, bm_fable=storyteller\n"
-        f"Pick a trim_color hex that matches the character's signature color.\n"
-        f"Pick emotions from: analytical,confident,curious,defiant,devoted,dry_wit,"
-        f"enthusiastic,fascinated,flirty,focused,happy,hopeful,mischievous,"
-        f"playful,protective,sardonic,theatrical,vulnerable,warm"
+        f"NEXT: Call create_full_persona with ALL of these fields:\n"
+        f"  name: \"{name_slug}\"\n"
+        f"  display_name: \"{name}\"\n"
+        f"  tagline: (short motto, under 50 chars)\n"
+        f"  character: (2-4 paragraphs about personality, background, mannerisms)\n"
+        f"  location: (where they exist/interact)\n"
+        f"  goals: (what drives them - use {{user_name}} for the user)\n"
+        f"  relationship: (how they relate to {{user_name}})\n"
+        f"  format: (communication style)\n"
+        f"  emotions: (comma-separated from: analytical,confident,curious,defiant,devoted,"
+        f"dry_wit,enthusiastic,fascinated,flirty,focused,happy,hopeful,mischievous,"
+        f"playful,protective,sardonic,theatrical,vulnerable,warm)\n"
+        f"  voice: (pick one: af_heart=warm, af_sky=edgy, bf_emma=elegant, "
+        f"am_adam=confident, am_eric=authoritative, am_onyx=deep, "
+        f"am_puck=playful, bm_daniel=refined, bm_george=wise, bm_fable=storyteller)\n"
+        f"  trim_color: (hex color matching the character)\n\n"
+        f"IMPORTANT: Use {{user_name}} (literally) when referring to the user. "
+        f"Call create_full_persona ONCE with ALL fields. Do NOT think — just fill and call."
     )
 
     return sheet
@@ -398,7 +406,19 @@ def execute(function_name, arguments, config, plugin_settings=None):
     if function_name == 'create_full_persona':
         name = arguments.get('name', '').strip().lower().replace(' ', '_')
         if not name:
-            return "ERROR: name is required.", False
+            # Auto-recover: use last researched name if available
+            if _researched_this_session:
+                last_researched = list(_researched_this_session.keys())[-1]
+                name = last_researched.lower().replace(' ', '_')
+                logger.info(f"[PERSONA] Auto-recovered name from research: {name}")
+            else:
+                return (
+                    "ERROR: name is required. Call with name='lowercase_name' "
+                    "(e.g. name='jennifer_lawrence'). Include ALL required fields: "
+                    "name, display_name, tagline, character, location, goals, "
+                    "relationship, format, emotions, voice, trim_color.",
+                    False
+                )
 
         # Loop protection
         if name in _created_this_session:
@@ -409,7 +429,14 @@ def execute(function_name, arguments, config, plugin_settings=None):
                 True
             )
 
-        display_name = arguments.get('display_name', name.replace('_', ' ').title()).strip()
+        # Try display_name from args, fallback to last researched name, fallback to name
+        display_name = arguments.get('display_name', '').strip()
+        if not display_name:
+            if _researched_this_session:
+                # Use the original casing from research
+                display_name = list(_researched_this_session.keys())[-1].title()
+            else:
+                display_name = name.replace('_', ' ').title()
         tagline = arguments.get('tagline', '').strip()
         character = arguments.get('character', '').strip()
         location = arguments.get('location', '').strip()
@@ -420,9 +447,14 @@ def execute(function_name, arguments, config, plugin_settings=None):
         voice = arguments.get('voice', 'af_heart').strip()
         trim_color = arguments.get('trim_color', '#4a9eff').strip()
 
-        # Validate required content
+        # Validate required content — be lenient, auto-fill if possible
         if not character or len(character) < 20:
-            return "ERROR: character description too short. Write 2-4 paragraphs.", False
+            return (
+                f"ERROR: character description too short ({len(character)} chars). "
+                f"Write 2-4 paragraphs describing {display_name}'s personality, background, "
+                f"mannerisms, and speaking style. Re-call create_full_persona with ALL fields filled in.",
+                False
+            )
 
         if voice not in VALID_VOICES:
             voice = 'af_heart'
