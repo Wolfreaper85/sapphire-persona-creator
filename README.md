@@ -1,6 +1,6 @@
 # Sapphire Persona Creator
 
-Auto-generate full character personas for [Sapphire AI](https://github.com/Wolfreaper85) from just a name. Researches the character on Wikipedia and the web, then builds a complete persona preset — prompt, voice, color, emotions, spice categories, and all settings — in two steps.
+Auto-generate full character personas for [Sapphire AI](https://gitlab.com/Wolfreaper85) from just a name. Researches the character on Wikipedia and the web, then builds a complete persona preset — prompt, voice, color, emotions, spice categories, and all settings — in two steps.
 
 ## What it does
 
@@ -55,7 +55,7 @@ Drop the `persona_creator` folder into your Sapphire `plugins/` directory and re
 
 ## Requirements
 
-- [Sapphire AI](https://github.com/Wolfreaper85)
+- [Sapphire AI](https://gitlab.com/Wolfreaper85)
 - A persona with web access (the `research_character` tool does HTTP fetches against Wikipedia / the web)
 - An LLM capable of multi-step tool calls (most local models work; the plugin breaks the work into 2 tool calls so you don't need a 100k-context monster)
 
@@ -124,4 +124,4 @@ MIT
 
 ## Author
 
-Built by [Wolfreaper85](https://github.com/Wolfreaper85) with help from Claude.
+Built by [Wolfreaper85](https://gitlab.com/Wolfreaper85) with help from Claude.
